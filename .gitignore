@@ -1,0 +1,33 @@
+# ===========================================================================
+# BusGo - repository-wide ignore rules
+#
+# Keep this file limited to rules that apply to the whole repository.
+# Language/tool-specific rules live in:
+#   backend/.gitignore   (Node.js / Express API)
+#   frontend/.gitignore  (React / TypeScript / Vite)
+#
+# backend/database/*.sql are versioned project assets and are intentionally
+# NOT ignored anywhere.
+# ===========================================================================
+
+# ---- OS-generated files ----
+.DS_Store
+.DS_Store?
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ---- Editor / IDE files ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- Repository-wide temporary files ----
+*.tmp
+*.temp
+*.orig
+*.bak

@@ -1,0 +1,51 @@
+# ===========================================================================
+# BusGo backend - Node.js / Express API
+# ===========================================================================
+
+# ---- Dependencies ----
+node_modules/
+
+# ---- Environment and local secrets ----
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ---- Logs and runtime files ----
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.pid.lock
+
+# ---- Testing and coverage ----
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+*.tap
+
+# ---- Generated / cache / temporary files ----
+.cache/
+.tmp/
+tmp/
+*.tmp
+*.temp
+
+# ---- Database assets (deliberately NOT ignored) ----
+# database/setup_user.sql          database/schema.sql
+# database/indexes.sql             database/views.sql
+# database/triggers.sql            database/procedures.sql
+# database/seed.sql                database/verify.sql
+# database/busgo_full_setup.sql    (generated, still committed)
+# scripts/build-sql.js             scripts/run-sql.js
+# scripts/verify-db.js
+# These are required to recreate and verify the database, so no *.sql rule
+# is defined here.

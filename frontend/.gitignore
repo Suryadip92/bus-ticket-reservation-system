@@ -1,0 +1,43 @@
+# ===========================================================================
+# BusGo frontend - React + TypeScript + Vite
+# ===========================================================================
+
+# ---- Dependencies ----
+node_modules/
+
+# ---- Production build output ----
+dist/
+dist-ssr/
+build/
+
+# ---- Environment files ----
+# Vite inlines VITE_* variables into the browser bundle: never place database
+# passwords, JWT secrets or private API keys in frontend environment files.
+.env
+.env.*
+!.env.example
+
+# ---- Vite / TypeScript caches ----
+.vite/
+.vite-cache/
+*.tsbuildinfo
+
+# ---- Logs ----
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Testing and coverage ----
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+
+# ---- Temporary files ----
+.cache/
+tmp/
+*.tmp
+*.temp
