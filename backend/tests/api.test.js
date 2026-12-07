@@ -99,20 +99,67 @@ test('customer bootstrap exposes full seat occupancy without other users records
 });
 
 test('sold-out trip reports full occupancy and an ordered waiting queue', async () => {
-  const seats = await request(app).get('/api/schedules/SCH-04/seats');
-  assert.equal(seats.status, 200);
-  assert.equal(seats.body.data.availableSeats, 0);
-  assert.equal(seats.body.data.bookedSeats, 32);
-  assert.ok(seats.body.data.waitingCount >= 2);
+  const adminToken = await login(ADMIN);
+  const customerToken = await login(CUSTOMER);
 
-  const token = await login(ADMIN);
-  const queue = await request(app)
-    .get('/api/waiting-list?scheduleId=SCH-04')
-    .set(auth(token));
-  assert.equal(queue.status, 200);
-  assert.ok(queue.body.data.length >= 2);
-  const positions = queue.body.data.map((entry) => entry.position);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  const soldOut = await request(app).get('/api/schedules/SCH-04/seats');
+  assert.equal(soldOut.status, 200);
+  assert.equal(soldOut.body.data.availableSeats, 0);
+  assert.equal(soldOut.body.data.bookedSeats, 32);
+
+  // The seeded waiting rows may already have been promoted by a legitimate
+  // cancellation, so build the queue fixtures this test needs through the
+  // real waiting-list API instead of assuming the seed state is untouched.
+  const createdBookingIds = [];
+  for (const [index, name] of ['TC Queue One', 'TC Queue Two'].entries()) {
+    const response = await request(app)
+      .post('/api/bookings')
+      .set(auth(customerToken))
+      .send({
+        scheduleId: 'SCH-04',
+        selectedSeats: [],
+        paymentMethod: 'UPI',
+        isWaitingList: true,
+        passengers: [
+          {
+            fullName: name,
+            age: 30 + index,
+            gender: index === 0 ? 'Male' : 'Female',
+            email: `tc.queue.${index}@example.com`,
+            phone: `+91 90000 0200${index}`,
+          },
+        ],
+      });
+    assert.equal(response.status, 201, JSON.stringify(response.body));
+    createdBookingIds.push(response.body.data.booking.id);
+  }
+
+  try {
+    const seats = await request(app).get('/api/schedules/SCH-04/seats');
+    assert.equal(seats.status, 200);
+    assert.equal(seats.body.data.availableSeats, 0);
+    assert.equal(seats.body.data.bookedSeats, 32);
+    assert.ok(seats.body.data.waitingCount >= 2);
+
+    // The admin queue view contains every status; the ordered FIFO queue is
+    // the subset that is still Waiting.
+    const queue = await request(app)
+      .get('/api/waiting-list?scheduleId=SCH-04&status=Waiting')
+      .set(auth(adminToken));
+    assert.equal(queue.status, 200);
+    assert.ok(queue.body.data.length >= 2);
+    const positions = queue.body.data.map((entry) => entry.position);
+    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  } finally {
+    // Cancel only the fixtures created above, through the normal API.
+    // Seeded and user-created rows are left untouched.
+    for (const bookingId of createdBookingIds) {
+      await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set(auth(customerToken))
+        .send({});
+    }
+  }
 });
 
 test('schedule filtering matches the default UI search', async () => {
