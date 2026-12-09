@@ -1380,3 +1380,8 @@ BusGo is a complete, database-backed reservation system:
 - Reproducible SQL setup, expanded 57-booking demo seed data, 21 analytical queries, 8 business KPIs and read-only verification.
 
 For a fresh setup, create the local MySQL database with the scripts in `backend/database/`, configure `backend/.env`, install dependencies in both folders, start the API, start the frontend, and run `npm run db:verify`.
+
+## 👥 Project Teammate
+1. Suryadip Das
+2. Srishti Kumari
+3. Subhojit Patra
